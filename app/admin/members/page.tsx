@@ -1,13 +1,13 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { supabase } from "../../lib/supabase";
 
 type Member = {
   id: string;
-  full_name: string;
+  full_name: string | null;
   email: string;
   phone: string | null;
   membership_id: string | null;
@@ -20,16 +20,22 @@ export default function MemberManagement() {
   const [members, setMembers] = useState<Member[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [searchTerm, setSearchTerm] = useState("");
 
-  useEffect(() => {
-    async function loadMembers() {
+  const [searchTerm, setSearchTerm] = useState("");
+  const [selectedMinistry, setSelectedMinistry] = useState("All");
+  const [selectedBranch, setSelectedBranch] = useState("All");
+  const [selectedRole, setSelectedRole] = useState("All");
+
+  const loadMembers = useCallback(async () => {
+    setLoading(true);
+    setError("");
+
+    try {
       const { data: authData, error: authError } =
         await supabase.auth.getUser();
 
       if (authError || !authData.user) {
         setError("Please log in to continue.");
-        setLoading(false);
         return;
       }
 
@@ -46,44 +52,156 @@ export default function MemberManagement() {
         !["admin", "super_admin"].includes(profile.role)
       ) {
         setError("You do not have permission to view this page.");
-        setLoading(false);
         return;
       }
 
-      const { data, error: membersError } =
-        await supabase
-          .from("profiles")
-          .select(
-            "id, full_name, email, phone, membership_id, branch, ministry, role"
-          )
-          .order("full_name", { ascending: true });
+      const { data, error: membersError } = await supabase
+        .from("profiles")
+        .select(
+          "id, full_name, email, phone, membership_id, branch, ministry, role"
+        )
+        .order("full_name", { ascending: true });
 
       if (membersError) {
         setError(membersError.message);
-      } else {
-        setMembers(data || []);
+        return;
       }
 
+      setMembers(data || []);
+    } catch (err) {
+      console.error("Members loading error:", err);
+      setError("Something went wrong while loading members.");
+    } finally {
       setLoading(false);
     }
-
-    loadMembers();
   }, []);
 
-  const filteredMembers = members.filter((member) => {
+  useEffect(() => {
+    loadMembers();
+  }, [loadMembers]);
+
+  const ministries = useMemo(
+    () =>
+      Array.from(
+        new Set(
+          members
+            .map((member) => member.ministry)
+            .filter((value): value is string => Boolean(value?.trim()))
+        )
+      ).sort(),
+    [members]
+  );
+
+  const branches = useMemo(
+    () =>
+      Array.from(
+        new Set(
+          members
+            .map((member) => member.branch)
+            .filter((value): value is string => Boolean(value?.trim()))
+        )
+      ).sort(),
+    [members]
+  );
+
+  const filteredMembers = useMemo(() => {
     const search = searchTerm.toLowerCase().trim();
 
-    return (
-      member.full_name?.toLowerCase().includes(search) ||
-      member.email?.toLowerCase().includes(search) ||
-      member.membership_id?.toLowerCase().includes(search)
-    );
-  });
+    return members.filter((member) => {
+      const matchesSearch =
+        !search ||
+        member.full_name?.toLowerCase().includes(search) ||
+        member.email?.toLowerCase().includes(search) ||
+        member.phone?.toLowerCase().includes(search) ||
+        member.membership_id?.toLowerCase().includes(search);
+
+      const matchesMinistry =
+        selectedMinistry === "All" ||
+        member.ministry === selectedMinistry;
+
+      const matchesBranch =
+        selectedBranch === "All" ||
+        member.branch === selectedBranch;
+
+      const matchesRole =
+        selectedRole === "All" ||
+        member.role === selectedRole;
+
+      return (
+        matchesSearch &&
+        matchesMinistry &&
+        matchesBranch &&
+        matchesRole
+      );
+    });
+  }, [
+    members,
+    searchTerm,
+    selectedMinistry,
+    selectedBranch,
+    selectedRole,
+  ]);
+
+  function exportMembers() {
+    if (filteredMembers.length === 0) {
+      alert("There are no members to export.");
+      return;
+    }
+
+    const headers = [
+      "Membership ID",
+      "Full Name",
+      "Email",
+      "Phone",
+      "Branch",
+      "Ministry",
+      "Role",
+    ];
+
+    const escapeCSV = (value: string | null | undefined) =>
+      `"${String(value || "").replace(/"/g, '""')}"`;
+
+    const rows = filteredMembers.map((member) => [
+      member.membership_id,
+      member.full_name,
+      member.email,
+      member.phone,
+      member.branch,
+      member.ministry,
+      member.role,
+    ]);
+
+    const csv = [
+      headers.map(escapeCSV).join(","),
+      ...rows.map((row) => row.map(escapeCSV).join(",")),
+    ].join("\n");
+
+    const blob = new Blob(["\uFEFF" + csv], {
+      type: "text/csv;charset=utf-8;",
+    });
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = "ChurchConnect-Members.csv";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+
+    URL.revokeObjectURL(url);
+  }
+
+  function clearFilters() {
+    setSearchTerm("");
+    setSelectedMinistry("All");
+    setSelectedBranch("All");
+    setSelectedRole("All");
+  }
 
   return (
-    <main className="min-h-screen bg-gray-100 p-6">
+    <main className="min-h-screen bg-gray-100 p-4 sm:p-6">
       <div className="mx-auto max-w-7xl">
-
         <Link
           href="/admin"
           className="text-sm font-semibold text-blue-950 hover:underline"
@@ -91,52 +209,193 @@ export default function MemberManagement() {
           ← Back to Admin Dashboard
         </Link>
 
-        <div className="mt-6 rounded-xl bg-white p-6 shadow">
+        <div className="mt-6 rounded-xl bg-white p-5 shadow sm:p-6">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+            <div>
+              <h1 className="text-2xl font-bold text-gray-800">
+                Member Management
+              </h1>
 
-          <h1 className="text-2xl font-bold text-gray-800">
-            Member Management
-          </h1>
+              <p className="mt-2 text-gray-600">
+                View, search, filter and manage registered church members.
+              </p>
+            </div>
 
-          <p className="mt-2 text-gray-600">
-            View and manage registered church members.
-          </p>
+            <button
+              onClick={loadMembers}
+              disabled={loading}
+              className="rounded-lg bg-blue-950 px-5 py-3 text-sm font-semibold text-white hover:bg-blue-800 disabled:opacity-50"
+            >
+              {loading ? "Refreshing..." : "↻ Refresh Members"}
+            </button>
+          </div>
 
           {!loading && !error && (
             <>
-              <div className="mt-6">
+              {/* Summary Cards */}
+              <div className="mt-7 grid gap-4 sm:grid-cols-3">
+                <div className="rounded-xl bg-blue-50 p-5">
+                  <p className="text-sm font-medium text-blue-800">
+                    All Records
+                  </p>
+
+                  <p className="mt-2 text-3xl font-bold text-blue-950">
+                    {members.length}
+                  </p>
+                </div>
+
+                <div className="rounded-xl bg-green-50 p-5">
+                  <p className="text-sm font-medium text-green-800">
+                    Members
+                  </p>
+
+                  <p className="mt-2 text-3xl font-bold text-green-800">
+                    {members.filter((m) => m.role === "member").length}
+                  </p>
+                </div>
+
+                <div className="rounded-xl bg-purple-50 p-5">
+                  <p className="text-sm font-medium text-purple-800">
+                    Administrators
+                  </p>
+
+                  <p className="mt-2 text-3xl font-bold text-purple-800">
+                    {
+                      members.filter((m) =>
+                        ["admin", "super_admin"].includes(m.role)
+                      ).length
+                    }
+                  </p>
+                </div>
+              </div>
+
+              {/* Search */}
+              <div className="mt-7">
+                <label className="mb-2 block text-sm font-semibold text-gray-700">
+                  Search Members
+                </label>
+
                 <input
                   type="text"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  placeholder="Search by name, email or membership ID..."
-                  className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm text-gray-900 placeholder:text-gray-500 opacity-100 outline-none transition focus:border-blue-950 focus:ring-2 focus:ring-blue-950/20"
+                  placeholder="Search name, email, phone or membership ID..."
+                  className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm text-gray-900 outline-none focus:border-blue-950 focus:ring-2 focus:ring-blue-950/20"
                 />
               </div>
 
-              <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-                <p className="font-semibold text-gray-700">
-                  Total Members: {members.length}
-                </p>
+              {/* Filters */}
+              <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                <div>
+                  <label className="mb-2 block text-sm font-semibold text-gray-700">
+                    Filter by Ministry
+                  </label>
 
-                <p className="text-sm text-gray-500">
-                  Showing {filteredMembers.length} members
-                </p>
+                  <select
+                    value={selectedMinistry}
+                    onChange={(e) => setSelectedMinistry(e.target.value)}
+                    className="w-full rounded-lg border border-gray-300 bg-white px-3 py-3 text-sm text-gray-900"
+                  >
+                    <option value="All">All Ministries</option>
+
+                    {ministries.map((ministry) => (
+                      <option key={ministry} value={ministry}>
+                        {ministry}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="mb-2 block text-sm font-semibold text-gray-700">
+                    Filter by Branch
+                  </label>
+
+                  <select
+                    value={selectedBranch}
+                    onChange={(e) => setSelectedBranch(e.target.value)}
+                    className="w-full rounded-lg border border-gray-300 bg-white px-3 py-3 text-sm text-gray-900"
+                  >
+                    <option value="All">All Branches</option>
+
+                    {branches.map((branch) => (
+                      <option key={branch} value={branch}>
+                        {branch}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="mb-2 block text-sm font-semibold text-gray-700">
+                    Filter by Role
+                  </label>
+
+                  <select
+                    value={selectedRole}
+                    onChange={(e) => setSelectedRole(e.target.value)}
+                    className="w-full rounded-lg border border-gray-300 bg-white px-3 py-3 text-sm text-gray-900"
+                  >
+                    <option value="All">All Roles</option>
+                    <option value="member">Members</option>
+                    <option value="admin">Administrators</option>
+                    <option value="super_admin">Super Admins</option>
+                  </select>
+                </div>
+              </div>
+
+              {/* Results and Export */}
+              <div className="mt-6 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+                <div>
+                  <p className="font-semibold text-gray-800">
+                    Showing {filteredMembers.length} of {members.length} records
+                  </p>
+
+                  <p className="mt-1 text-xs text-gray-500">
+                    Filters apply to the table and CSV export.
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    onClick={clearFilters}
+                    className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50"
+                  >
+                    Clear Filters
+                  </button>
+
+                  <button
+                    onClick={exportMembers}
+                    className="rounded-lg bg-green-700 px-4 py-2 text-sm font-semibold text-white hover:bg-green-800"
+                  >
+                    ↓ Export CSV
+                  </button>
+                </div>
               </div>
             </>
           )}
 
+          {/* Member Table */}
           <div className="mt-6">
-
             {loading ? (
-              <p className="text-gray-600">
+              <p className="py-8 text-center text-gray-600">
                 Loading members...
               </p>
             ) : error ? (
-              <p className="text-red-600">{error}</p>
+              <div className="rounded-lg bg-red-50 p-4 text-red-700">
+                <p>{error}</p>
+
+                <button
+                  onClick={loadMembers}
+                  className="mt-3 font-semibold underline"
+                >
+                  Try Again
+                </button>
+              </div>
             ) : (
               <>
-                <div className="overflow-x-auto">
-                  <table className="w-full min-w-[750px] text-left">
+                <div className="overflow-x-auto rounded-lg border">
+                  <table className="w-full min-w-[850px] text-left">
                     <thead>
                       <tr className="border-b bg-gray-50 text-sm text-gray-600">
                         <th className="p-3">Membership ID</th>
@@ -161,12 +420,10 @@ export default function MemberManagement() {
                           </td>
 
                           <td className="p-3 font-semibold">
-                            {member.full_name}
+                            {member.full_name || "Unnamed Member"}
                           </td>
 
-                          <td className="p-3">
-                            {member.email}
-                          </td>
+                          <td className="p-3">{member.email}</td>
 
                           <td className="p-3">
                             {member.phone || "—"}
@@ -180,19 +437,28 @@ export default function MemberManagement() {
                             {member.ministry || "—"}
                           </td>
 
-                          <td className="p-3 capitalize">
-                            {member.role.replace("_", " ")}
+                          <td className="p-3">
+                            <span
+                              className={`rounded-full px-3 py-1 text-xs font-semibold ${
+                                member.role === "super_admin"
+                                  ? "bg-purple-100 text-purple-700"
+                                  : member.role === "admin"
+                                  ? "bg-green-100 text-green-700"
+                                  : "bg-gray-100 text-gray-700"
+                              }`}
+                            >
+                              {member.role.replace("_", " ")}
+                            </span>
                           </td>
 
-                            <td className="p-3">
+                          <td className="p-3">
                             <Link
                               href={`/admin/members/${member.id}`}
-                              className="rounded-lg bg-blue-950 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800"
+                              className="inline-block rounded-lg bg-blue-950 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800"
                             >
                               View Details
                             </Link>
                           </td>
-
                         </tr>
                       ))}
                     </tbody>

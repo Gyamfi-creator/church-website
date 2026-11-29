@@ -15,8 +15,13 @@ export default function Login() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  async function handleLogin(event: React.FormEvent<HTMLFormElement>) {
+  async function handleLogin(
+    event: React.FormEvent<HTMLFormElement>
+  ) {
     event.preventDefault();
+
+    if (loading) return;
+
     setError("");
     setLoading(true);
 
@@ -31,13 +36,13 @@ export default function Login() {
         throw loginError;
       }
 
-      router.push("/dashboard");
+      router.replace("/dashboard");
       router.refresh();
     } catch (err: unknown) {
       setError(
         err instanceof Error
           ? err.message
-          : "Login failed. Please try again."
+          : "Login failed. Please check your details and try again."
       );
     } finally {
       setLoading(false);
@@ -45,101 +50,158 @@ export default function Login() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-50 px-6 py-16">
-      <div className="w-full max-w-md rounded-2xl bg-white p-8 shadow-xl md:p-10">
+    <main className="flex min-h-screen items-center justify-center bg-gradient-to-br from-slate-100 via-white to-yellow-50 px-4 py-12">
 
-        <div className="mb-8 text-center">
-          <p className="font-bold uppercase tracking-widest text-yellow-500">
+      <div className="w-full max-w-md overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-2xl">
+
+        {/* Header */}
+        <div className="bg-blue-950 px-8 py-10 text-center">
+
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-yellow-500 text-3xl shadow-lg">
+            ✝
+          </div>
+
+          <p className="mt-5 text-sm font-bold uppercase tracking-[0.25em] text-yellow-400">
             ChurchConnect
           </p>
 
-          <h1 className="mt-4 text-3xl font-extrabold text-blue-950">
+          <h1 className="mt-3 text-3xl font-extrabold text-white">
             Welcome Back
           </h1>
 
-          <p className="mt-3 text-slate-500">
+          <p className="mt-3 text-sm text-blue-200">
             Sign in to access your member dashboard.
           </p>
+
         </div>
 
-        <form onSubmit={handleLogin} className="space-y-6">
+        {/* Login Form */}
+        <div className="p-8 md:p-10">
 
-          <div>
-            <label className="mb-2 block font-semibold text-slate-700">
-              Email Address
-            </label>
+          <form onSubmit={handleLogin} className="space-y-6">
 
-            <input
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="Enter your email"
-              className="w-full rounded-lg border border-slate-300 px-4 py-3 outline-none transition focus:border-yellow-500 focus:ring-2 focus:ring-yellow-100"
-            />
-          </div>
-
-          <div>
-            <label className="mb-2 block font-semibold text-slate-700">
-              Password
-            </label>
-
-            <div className="relative">
-              <input
-                type={showPassword ? "text" : "password"}
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Enter your password"
-                className="w-full rounded-lg border border-slate-300 px-4 py-3 pr-20 outline-none transition focus:border-yellow-500 focus:ring-2 focus:ring-yellow-100"
-              />
-
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-blue-950"
+            {/* Email */}
+            <div>
+              <label
+                htmlFor="email"
+                className="mb-2 block text-sm font-bold text-slate-700"
               >
-                {showPassword ? "Hide" : "Show"}
-              </button>
+                Email Address
+              </label>
+
+              <input
+                id="email"
+                type="email"
+                required
+                autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="Enter your email"
+                className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3.5 text-base text-slate-900 placeholder:text-slate-400 placeholder:opacity-100 outline-none transition-all duration-200 focus:border-yellow-500 focus:ring-4 focus:ring-yellow-100"
+              />
             </div>
+
+            {/* Password */}
+            <div>
+              <label
+                htmlFor="password"
+                className="mb-2 block text-sm font-bold text-slate-700"
+              >
+                Password
+              </label>
+
+              <div className="relative">
+
+                <input
+                  id="password"
+                  type={showPassword ? "text" : "password"}
+                  required
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Enter your password"
+                  className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3.5 pr-20 text-base text-slate-900 placeholder:text-slate-400 placeholder:opacity-100 outline-none transition-all duration-200 focus:border-yellow-500 focus:ring-4 focus:ring-yellow-100"
+                />
+
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-bold text-blue-950 transition hover:text-yellow-600"
+                >
+                  {showPassword ? "Hide" : "Show"}
+                </button>
+
+              </div>
+            </div>
+
+            {/* Error Message */}
+            {error && (
+              <div
+                role="alert"
+                className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+              >
+                <p className="font-bold">
+                  Login unsuccessful
+                </p>
+
+                <p className="mt-1">
+                  {error}
+                </p>
+              </div>
+            )}
+
+            {/* Sign In Button */}
+            <button
+              type="submit"
+              disabled={loading}
+              className="flex w-full items-center justify-center gap-3 rounded-xl bg-yellow-500 px-6 py-4 font-extrabold text-blue-950 shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:bg-yellow-400 hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
+            >
+              {loading ? (
+                <>
+                  <span className="h-5 w-5 animate-spin rounded-full border-2 border-blue-950 border-t-transparent" />
+                  Signing in...
+                </>
+              ) : (
+                "Sign In"
+              )}
+            </button>
+
+          </form>
+
+          {/* Register Link */}
+          <div className="mt-8 border-t border-slate-100 pt-6 text-center">
+
+            <p className="text-sm text-slate-600">
+              Don't have an account?
+            </p>
+
+            <Link
+              href="/register"
+              className="mt-2 inline-block font-extrabold text-yellow-600 transition hover:text-blue-950"
+            >
+              Create an Account →
+            </Link>
+
           </div>
 
-          {error && (
-            <div
-              role="alert"
-              className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+          {/* Homepage Link */}
+          <div className="mt-5 text-center">
+            <Link
+              href="/"
+              className="text-sm font-medium text-slate-500 transition hover:text-blue-950"
             >
-              {error}
-            </div>
-          )}
+              ← Back to Homepage
+            </Link>
+          </div>
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full rounded-lg bg-yellow-500 px-6 py-4 font-bold text-blue-950 transition hover:bg-yellow-400 disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            {loading ? "Signing in..." : "Sign In"}
-          </button>
-
-        </form>
-
-        <div className="mt-8 text-center text-sm text-slate-600">
-          Don't have an account?{" "}
-          <Link
-            href="/register"
-            className="font-bold text-yellow-600 hover:text-blue-950"
-          >
-            Register here
-          </Link>
         </div>
 
-        <div className="mt-4 text-center">
-          <Link
-            href="/"
-            className="text-sm text-slate-500 hover:text-blue-950"
-          >
-            Back to Homepage
-          </Link>
+        {/* Footer */}
+        <div className="bg-slate-50 px-6 py-4 text-center">
+          <p className="text-xs text-slate-500">
+            © 2026 ChurchConnect. All rights reserved.
+          </p>
         </div>
 
       </div>
