@@ -1,6 +1,7 @@
 
 "use client";
 
+import { Suspense } from "react";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
@@ -8,7 +9,7 @@ interface PublicNavbarProps {
   children: ReactNode;
 }
 
-export default function PublicNavbar({ children }: PublicNavbarProps) {
+function PublicNavbarContent({ children }: PublicNavbarProps) {
   const pathname = usePathname();
 
   // Hide the public navbar on dashboard pages.
@@ -17,4 +18,12 @@ export default function PublicNavbar({ children }: PublicNavbarProps) {
   }
 
   return <>{children}</>;
+}
+
+export default function PublicNavbar({ children }: PublicNavbarProps) {
+  return (
+    <Suspense fallback={null}>
+      <PublicNavbarContent>{children}</PublicNavbarContent>
+    </Suspense>
+  );
 }

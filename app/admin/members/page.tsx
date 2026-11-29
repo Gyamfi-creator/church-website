@@ -146,6 +146,7 @@ export default function MemberManagement() {
                         <th className="p-3">Branch</th>
                         <th className="p-3">Ministry</th>
                         <th className="p-3">Role</th>
+                        <th className="p-3">Action</th>
                       </tr>
                     </thead>
 
@@ -182,6 +183,16 @@ export default function MemberManagement() {
                           <td className="p-3 capitalize">
                             {member.role.replace("_", " ")}
                           </td>
+
+                            <td className="p-3">
+                            <Link
+                              href={`/admin/members/${member.id}`}
+                              className="rounded-lg bg-blue-950 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800"
+                            >
+                              View Details
+                            </Link>
+                          </td>
+
                         </tr>
                       ))}
                     </tbody>

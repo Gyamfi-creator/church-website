@@ -1,5 +1,5 @@
 
-
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Geist, Geist_Mono } from "next/font/google";
@@ -100,9 +100,11 @@ export default function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
-        <PublicNavbar>
-          <Navbar />
-        </PublicNavbar>
+    <Suspense fallback={null}>
+      <PublicNavbar>
+        <Navbar />
+      </PublicNavbar>
+    </Suspense>
 
         {children}
       </body>

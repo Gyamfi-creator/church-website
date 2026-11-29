@@ -11,6 +11,7 @@ export default function NavActions() {
 
   const [loggedIn, setLoggedIn] = useState(false);
   const [authLoaded, setAuthLoaded] = useState(false);
+  const [role, setRole] = useState("member");
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -30,8 +31,14 @@ export default function NavActions() {
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
-      setLoggedIn(!!session);
-      setAuthLoaded(true);
+      if (mounted) {
+        setLoggedIn(!!session);
+        setAuthLoaded(true);
+
+        if (!session) {
+          setRole("member");
+        }
+      }
     });
 
     return () => {
@@ -39,6 +46,41 @@ export default function NavActions() {
       subscription.unsubscribe();
     };
   }, []);
+
+  useEffect(() => {
+    let mounted = true;
+
+    async function loadRole() {
+      if (!loggedIn) {
+        setRole("member");
+        return;
+      }
+
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+
+      if (!user) return;
+
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("role")
+        .eq("id", user.id)
+        .single();
+
+      if (mounted && !error && data) {
+        setRole(data.role);
+      }
+    }
+
+    if (authLoaded) {
+      loadRole();
+    }
+
+    return () => {
+      mounted = false;
+    };
+  }, [loggedIn, authLoaded]);
 
   async function handleLogout() {
     const { error } = await supabase.auth.signOut();
@@ -53,6 +95,11 @@ export default function NavActions() {
     router.refresh();
   }
 
+  const dashboardLink =
+    role === "admin" || role === "super_admin"
+      ? "/admin"
+      : "/dashboard";
+
   const links = [
     { name: "Home", href: "/#home" },
     { name: "About", href: "/#about" },
@@ -62,23 +109,41 @@ export default function NavActions() {
 
   return (
     <>
-      {/* Desktop Join Us / Logout */}
-      <div className="hidden items-center md:flex">
+      {/* Desktop Navigation Actions */}
+      <div className="hidden items-center gap-3 md:flex">
         {authLoaded &&
           (loggedIn ? (
-            <button
-              onClick={handleLogout}
-              className="rounded-lg bg-red-600 px-5 py-3 font-semibold text-white transition hover:scale-105 hover:bg-red-700"
-            >
-              Logout
-            </button>
+            <>
+              <Link
+                href={dashboardLink}
+                className="rounded-lg bg-blue-950 px-5 py-3 font-semibold text-white transition hover:bg-yellow-500 hover:text-blue-950"
+              >
+                Dashboard
+              </Link>
+
+              <button
+                onClick={handleLogout}
+                className="rounded-lg bg-red-600 px-5 py-3 font-semibold text-white transition hover:scale-105 hover:bg-red-700"
+              >
+                Logout
+              </button>
+            </>
           ) : (
-            <Link
-              href="/register"
-              className="rounded-lg bg-blue-950 px-5 py-3 font-semibold text-white transition hover:scale-105 hover:bg-yellow-500 hover:text-blue-950"
-            >
-              Join Us
-            </Link>
+            <>
+              <Link
+                href="/login"
+                className="rounded-lg border border-blue-950 px-5 py-3 font-semibold text-blue-950 transition hover:bg-blue-950 hover:text-white"
+              >
+                Login
+              </Link>
+
+              <Link
+                href="/register"
+                className="rounded-lg bg-blue-950 px-5 py-3 font-semibold text-white transition hover:scale-105 hover:bg-yellow-500 hover:text-blue-950"
+              >
+                Join Us
+              </Link>
+            </>
           ))}
       </div>
 
@@ -110,20 +175,40 @@ export default function NavActions() {
 
               {authLoaded &&
                 (loggedIn ? (
-                  <button
-                    onClick={handleLogout}
-                    className="rounded-lg px-5 py-4 text-left font-semibold text-red-600 transition hover:bg-red-600 hover:text-white"
-                  >
-                    Logout
-                  </button>
+                  <>
+                    <Link
+                      href={dashboardLink}
+                      onClick={() => setOpen(false)}
+                      className="rounded-lg px-5 py-4 font-semibold text-blue-950 transition hover:bg-blue-950 hover:text-yellow-400"
+                    >
+                      Dashboard
+                    </Link>
+
+                    <button
+                      onClick={handleLogout}
+                      className="rounded-lg px-5 py-4 text-left font-semibold text-red-600 transition hover:bg-red-600 hover:text-white"
+                    >
+                      Logout
+                    </button>
+                  </>
                 ) : (
-                  <Link
-                    href="/register"
-                    onClick={() => setOpen(false)}
-                    className="rounded-lg px-5 py-4 font-semibold text-blue-950 transition hover:bg-blue-950 hover:text-yellow-400"
-                  >
-                    Join Us
-                  </Link>
+                  <>
+                    <Link
+                      href="/login"
+                      onClick={() => setOpen(false)}
+                      className="rounded-lg px-5 py-4 font-semibold text-blue-950 transition hover:bg-blue-950 hover:text-yellow-400"
+                    >
+                      Login
+                    </Link>
+
+                    <Link
+                      href="/register"
+                      onClick={() => setOpen(false)}
+                      className="rounded-lg px-5 py-4 font-semibold text-blue-950 transition hover:bg-blue-950 hover:text-yellow-400"
+                    >
+                      Join Us
+                    </Link>
+                  </>
                 ))}
             </div>
           </div>
