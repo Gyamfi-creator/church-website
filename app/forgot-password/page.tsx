@@ -1,7 +1,9 @@
+
 "use client";
 
 import { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { supabase } from "../lib/supabase";
 
 export default function ForgotPassword() {
@@ -49,8 +51,17 @@ export default function ForgotPassword() {
 
         {/* Header */}
         <div className="bg-blue-950 px-8 py-10 text-center">
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-yellow-500 text-3xl shadow-lg">
-            ✝
+
+          {/* NSESERESO DISTRICT LOGO */}
+          <div className="mx-auto flex h-24 w-24 items-center justify-center overflow-hidden rounded-full bg-white p-1 shadow-lg">
+            <Image
+              src="/images/nsesereso-district-logo.png"
+              alt="The Church of Pentecost Nsesereso District logo"
+              width={96}
+              height={96}
+              priority
+              className="h-full w-full rounded-full object-contain"
+            />
           </div>
 
           <p className="mt-5 text-sm font-bold uppercase tracking-[0.25em] text-yellow-400">

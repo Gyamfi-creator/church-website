@@ -1,5 +1,6 @@
 
 import Link from "next/link";
+import Image from "next/image";
 import BibleVerse from "./BibleVerse";
 import TenetsCarousel from "./TenetsCarousel";
 import { cacheLife } from "next/cache";
@@ -147,8 +148,15 @@ export default async function Home() {
 
             <div className="w-full max-w-sm rounded-2xl border border-white/20 bg-white/10 p-5 text-center shadow-2xl backdrop-blur-md sm:p-7">
 
-              <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-yellow-400 text-2xl text-gray-950">
-                ✝
+              {/* NEW NSESERESO DISTRICT LOGO */}
+              <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center overflow-hidden rounded-full bg-white shadow-lg sm:h-24 sm:w-24">
+                <Image
+                  src="/images/nsesereso-district-logo.png"
+                  alt="The Church of Pentecost Nsesereso District logo"
+                  width={96}
+                  height={96}
+                  className="h-full w-full object-contain"
+                />
               </div>
 
               <p className="text-xs font-bold uppercase tracking-[0.25em] text-yellow-400">

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { supabase } from "../lib/supabase";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 
 export default function Login() {
   const router = useRouter();
@@ -50,14 +51,21 @@ export default function Login() {
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-gradient-to-br from-slate-100 via-white to-yellow-50 px-4 py-12">
-
       <div className="w-full max-w-md overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-2xl">
 
         {/* Header */}
         <div className="bg-blue-950 px-8 py-10 text-center">
 
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-yellow-500 text-3xl shadow-lg">
-            ✝
+          {/* C.O.P Nsesereso District Logo */}
+          <div className="mx-auto flex h-24 w-24 items-center justify-center overflow-hidden rounded-full bg-white p-1 shadow-lg">
+            <Image
+              src="/images/nsesereso-district-logo.png"
+              alt="The Church of Pentecost Nsesereso District logo"
+              width={96}
+              height={96}
+              priority
+              className="h-full w-full rounded-full object-contain"
+            />
           </div>
 
           <p className="mt-5 text-sm font-bold uppercase tracking-[0.25em] text-yellow-400">
@@ -71,12 +79,10 @@ export default function Login() {
           <p className="mt-3 text-sm text-blue-200">
             Sign in to access your member dashboard.
           </p>
-
         </div>
 
         {/* Login Form */}
         <div className="p-8 md:p-10">
-
           <form onSubmit={handleLogin} className="space-y-6">
 
             {/* Email */}
@@ -110,7 +116,6 @@ export default function Login() {
               </label>
 
               <div className="relative">
-
                 <input
                   id="password"
                   type={showPassword ? "text" : "password"}
@@ -130,7 +135,6 @@ export default function Login() {
                 >
                   {showPassword ? "Hide" : "Show"}
                 </button>
-
               </div>
 
               {/* Forgot Password Link */}
@@ -175,12 +179,10 @@ export default function Login() {
                 "Sign In"
               )}
             </button>
-
           </form>
 
           {/* Register Link */}
           <div className="mt-8 border-t border-slate-100 pt-6 text-center">
-
             <p className="text-sm text-slate-600">
               Don't have an account?
             </p>
@@ -191,7 +193,6 @@ export default function Login() {
             >
               Create an Account →
             </Link>
-
           </div>
 
           {/* Homepage Link */}
@@ -203,7 +204,6 @@ export default function Login() {
               ← Back to Homepage
             </Link>
           </div>
-
         </div>
 
         {/* Footer */}
@@ -212,7 +212,6 @@ export default function Login() {
             © 2026 ChurchConnect. All rights reserved.
           </p>
         </div>
-
       </div>
     </main>
   );

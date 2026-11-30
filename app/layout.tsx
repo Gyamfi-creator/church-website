@@ -2,6 +2,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
 import { Geist, Geist_Mono } from "next/font/google";
 import NavActions from "./NavActions";
 import "./globals.css";
@@ -26,15 +27,23 @@ export const metadata: Metadata = {
 function Navbar() {
   return (
     <header className="sticky top-0 z-50 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur">
-      <nav className="mx-auto flex w-full max-w-7xl items-center justify-between px-4 py-5 md:px-6">
-        <Link href="/#home" className="group">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-950 text-lg font-black text-yellow-400 shadow-md">
-              ✝
-            </div>
+      <nav className="mx-auto flex w-full max-w-7xl items-center justify-between px-3 py-3 md:px-6 md:py-4">
 
-            <div className="leading-none">
-              <h1 className="text-base font-extrabold tracking-tight text-blue-950 md:text-lg">
+        {/* Church logo and branding */}
+        <Link href="/#home" className="group min-w-0">
+          <div className="flex items-center gap-2.5">
+
+            <Image
+              src="/images/nsesereso-district-logo.png"
+              alt="The Church of Pentecost Nsesereso District logo"
+              width={64}
+              height={64}
+              priority
+              className="h-12 w-12 shrink-0 object-contain transition-transform duration-300 group-hover:scale-105 md:h-16 md:w-16"
+            />
+
+            <div className="min-w-0 leading-none">
+              <h1 className="text-sm font-extrabold tracking-tight text-blue-950 sm:text-base md:text-lg">
                 <span className="text-blue-600 transition group-hover:text-yellow-500">
                   C.O.P
                 </span>
@@ -46,15 +55,17 @@ function Navbar() {
                 </span>
               </h1>
 
-              <p className="mt-1.5 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400">
+              <p className="mt-1.5 flex items-center gap-1.5 text-[8px] font-bold uppercase tracking-[0.12em] text-slate-400 sm:text-[10px]">
                 <span className="h-px w-3 bg-yellow-500"></span>
                 Win Souls Populate Heaven
                 <span className="h-px w-3 bg-yellow-500"></span>
               </p>
             </div>
+
           </div>
         </Link>
 
+        {/* Desktop navigation */}
         <div className="hidden items-center gap-8 md:flex">
           <Link
             href="/#home"
@@ -100,11 +111,11 @@ export default function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
-    <Suspense fallback={null}>
-      <PublicNavbar>
-        <Navbar />
-      </PublicNavbar>
-    </Suspense>
+        <Suspense fallback={null}>
+          <PublicNavbar>
+            <Navbar />
+          </PublicNavbar>
+        </Suspense>
 
         {children}
       </body>
