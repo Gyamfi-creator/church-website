@@ -12,6 +12,7 @@ type Member = {
   email: string;
   membership_id: string | null;
   role: string;
+  is_pastor: boolean;
 };
 
 type RecentContribution = {
@@ -90,6 +91,7 @@ export default function AdminDashboard() {
   const [adminName, setAdminName] = useState("");
   const [currentAdminId, setCurrentAdminId] = useState("");
   const [isSuperAdmin, setIsSuperAdmin] = useState(false);
+  const [isPastor, setIsPastor] = useState(false);
 
   const [members, setMembers] = useState<Member[]>([]);
   const [loadingMembers, setLoadingMembers] = useState(false);
@@ -147,7 +149,7 @@ export default function AdminDashboard() {
 
         const { data: profile, error: profileError } = await supabase
           .from("profiles")
-          .select("full_name, role")
+          .select("full_name, role, is_pastor")
           .eq("id", user.id)
           .single();
 
@@ -164,20 +166,31 @@ export default function AdminDashboard() {
         setCurrentAdminId(user.id);
 
         const superAdmin = profile.role === "super_admin";
+        const pastor = profile.role === "admin" && profile.is_pastor === true;
+        const canViewPrayerRequests = superAdmin || pastor;
+
         setIsSuperAdmin(superAdmin);
+        setIsPastor(pastor);
 
         await Promise.all([
           loadStatistics(),
-          loadPrayerRequests(),
+          canViewPrayerRequests
+            ? loadPrayerRequests()
+            : Promise.resolve(),
           loadEvents(),
         ]);
+
+        if (!canViewPrayerRequests) {
+          setPrayerRequests([]);
+          setLoadingPrayerRequests(false);
+        }
 
         if (superAdmin) {
           setLoadingMembers(true);
 
           const { data: memberData, error: memberError } = await supabase
             .from("profiles")
-            .select("id, full_name, email, membership_id, role")
+            .select("id, full_name, email, membership_id, role, is_pastor")
             .order("full_name", { ascending: true });
 
           if (memberError) {
@@ -681,6 +694,23 @@ export default function AdminDashboard() {
 
     if (!confirmed) return;
 
+    const memberBeingChanged = members.find((member) => member.id === memberId);
+
+    if (!makeAdmin && memberBeingChanged?.is_pastor) {
+      const { error: pastorError } = await supabase.rpc(
+        "set_member_pastor_status",
+        {
+          target_user_id: memberId,
+          make_pastor: false,
+        }
+      );
+
+      if (pastorError) {
+        alert(pastorError.message);
+        return;
+      }
+    }
+
     const { error } = await supabase.rpc("set_member_admin_status", {
       target_user_id: memberId,
       make_admin: makeAdmin,
@@ -697,6 +727,7 @@ export default function AdminDashboard() {
           ? {
               ...member,
               role: makeAdmin ? "admin" : "member",
+              is_pastor: false,
             }
           : member
       )
@@ -706,6 +737,53 @@ export default function AdminDashboard() {
       makeAdmin
         ? "Member successfully promoted to administrator."
         : "Administrator access successfully removed."
+    );
+  }
+
+  async function changePastorStatus(
+    memberId: string,
+    makePastor: boolean
+  ) {
+    if (!isSuperAdmin) {
+      alert("Only the Super Admin can assign Pastor status.");
+      return;
+    }
+
+    const member = members.find((item) => item.id === memberId);
+
+    if (!member || member.role !== "admin") {
+      alert("Pastor status can only be assigned to an Admin.");
+      return;
+    }
+
+    const action = makePastor
+      ? "assign Pastor status to this administrator"
+      : "remove Pastor status from this administrator";
+
+    if (!window.confirm(`Are you sure you want to ${action}?`)) return;
+
+    const { error } = await supabase.rpc("set_member_pastor_status", {
+      target_user_id: memberId,
+      make_pastor: makePastor,
+    });
+
+    if (error) {
+      alert(error.message);
+      return;
+    }
+
+    setMembers((currentMembers) =>
+      currentMembers.map((item) =>
+        item.id === memberId
+          ? { ...item, is_pastor: makePastor }
+          : item
+      )
+    );
+
+    alert(
+      makePastor
+        ? "Pastor status successfully assigned."
+        : "Pastor status successfully removed."
     );
   }
 
@@ -790,12 +868,18 @@ export default function AdminDashboard() {
             <p className="mt-1 text-sm text-blue-200">
               {isSuperAdmin
                 ? "Super Administrator Dashboard"
+                : isPastor
+                ? "Pastor & Administrator Dashboard"
                 : "Administrator Dashboard"}
             </p>
           </div>
 
           <span className="rounded-full bg-blue-800 px-4 py-2 text-sm font-semibold">
-            {isSuperAdmin ? "Super Admin" : "Administrator"}
+            {isSuperAdmin
+              ? "Super Admin"
+              : isPastor
+              ? "Pastor Admin"
+              : "Administrator"}
           </span>
         </div>
       </header>
@@ -1461,7 +1545,8 @@ export default function AdminDashboard() {
           </div>
         </section>
 
-        {/* Prayer Requests Management */}
+        {/* Prayer Requests Management: Super Admin or Pastor Admin only */}
+        {(isSuperAdmin || isPastor) && (
         <section className="mt-10 rounded-xl bg-white p-6 shadow">
           <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
             <div>
@@ -1646,6 +1731,7 @@ export default function AdminDashboard() {
             </div>
           )}
         </section>
+        )}
 
         {/* Recent Contributions */}
         <section className="mt-10 rounded-xl bg-white p-6 shadow">
@@ -1728,7 +1814,7 @@ export default function AdminDashboard() {
               </h2>
 
               <p className="mt-2 text-sm text-gray-600">
-                Only the Super Admin can promote members or remove administrator access.
+                Only the Super Admin can promote members, remove administrator access, and assign Pastor status to an Admin.
               </p>
             </div>
 
@@ -1756,6 +1842,12 @@ export default function AdminDashboard() {
                         Membership ID: {member.membership_id || "Not assigned"}
                       </p>
 
+                      {member.is_pastor && member.role === "admin" && (
+                        <span className="ml-2 mt-2 inline-block rounded-full bg-yellow-100 px-3 py-1 text-xs font-semibold text-yellow-800">
+                          Pastor
+                        </span>
+                      )}
+
                       <span
                         className={`mt-2 inline-block rounded-full px-3 py-1 text-xs font-semibold ${
                           member.role === "super_admin"
@@ -1768,7 +1860,9 @@ export default function AdminDashboard() {
                         {member.role === "super_admin"
                           ? "Super Admin"
                           : member.role === "admin"
-                          ? "Administrator"
+                          ? member.is_pastor
+                            ? "Pastor & Administrator"
+                            : "Administrator"
                           : "Member"}
                       </span>
                     </div>
@@ -1782,14 +1876,29 @@ export default function AdminDashboard() {
                             : "Protected account"}
                         </span>
                       ) : member.role === "admin" ? (
-                        <button
-                          onClick={() =>
-                            changeAdminStatus(member.id, false)
-                          }
-                          className="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700"
-                        >
-                          Remove Admin
-                        </button>
+                        <div className="flex flex-wrap gap-2">
+                          <button
+                            onClick={() =>
+                              changePastorStatus(member.id, !member.is_pastor)
+                            }
+                            className={`rounded-lg px-4 py-2 text-sm font-semibold text-white ${
+                              member.is_pastor
+                                ? "bg-yellow-700 hover:bg-yellow-800"
+                                : "bg-blue-700 hover:bg-blue-800"
+                            }`}
+                          >
+                            {member.is_pastor ? "Remove Pastor" : "Make Pastor"}
+                          </button>
+
+                          <button
+                            onClick={() =>
+                              changeAdminStatus(member.id, false)
+                            }
+                            className="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700"
+                          >
+                            Remove Admin
+                          </button>
+                        </div>
                       ) : (
                         <button
                           onClick={() =>

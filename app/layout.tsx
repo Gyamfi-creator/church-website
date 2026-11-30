@@ -32,7 +32,6 @@ function Navbar() {
         {/* Church logo and branding */}
         <Link href="/#home" className="group min-w-0">
           <div className="flex items-center gap-2.5">
-
             <Image
               src="/images/nsesereso-district-logo.png"
               alt="The Church of Pentecost Nsesereso District logo"
@@ -61,7 +60,6 @@ function Navbar() {
                 <span className="h-px w-3 bg-yellow-500"></span>
               </p>
             </div>
-
           </div>
         </Link>
 
@@ -89,6 +87,13 @@ function Navbar() {
           </Link>
 
           <Link
+            href="/gallery"
+            className="font-semibold text-blue-950 transition hover:text-yellow-600"
+          >
+            Gallery
+          </Link>
+
+          <Link
             href="/#contact"
             className="font-semibold text-blue-950 transition hover:text-yellow-600"
           >
@@ -96,6 +101,7 @@ function Navbar() {
           </Link>
         </div>
 
+        {/* Account actions and original mobile menu */}
         <NavActions />
       </nav>
     </header>

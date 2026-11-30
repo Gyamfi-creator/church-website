@@ -11,12 +11,13 @@ export default function MobileNavbar() {
     { name: "Home", href: "/#home" },
     { name: "About", href: "/#about" },
     { name: "Ministries", href: "/#ministries" },
+    { name: "Gallery", href: "/gallery" },
     { name: "Contact", href: "/#contact" },
     { name: "Join Us", href: "/register" },
   ];
 
   return (
-   <div className="relative md:hidden">
+    <div className="relative md:hidden">
       <button
         type="button"
         onClick={() => setOpen(!open)}

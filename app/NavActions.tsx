@@ -101,11 +101,12 @@ export default function NavActions() {
       : "/dashboard";
 
   const links = [
-    { name: "Home", href: "/#home" },
-    { name: "About", href: "/#about" },
-    { name: "Ministries", href: "/#ministries" },
-    { name: "Contact", href: "/#contact" },
-  ];
+  { name: "Home", href: "/#home" },
+  { name: "About", href: "/#about" },
+  { name: "Ministries", href: "/#ministries" },
+  { name: "Gallery", href: "/gallery" },
+  { name: "Contact", href: "/#contact" },
+];
 
   return (
     <>
