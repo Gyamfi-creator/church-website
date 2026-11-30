@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -97,7 +96,7 @@ export default function Login() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="Enter your email"
-                className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3.5 text-base text-slate-900 placeholder:text-slate-400 placeholder:opacity-100 outline-none transition-all duration-200 focus:border-yellow-500 focus:ring-4 focus:ring-yellow-100"
+                className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3.5 text-base text-slate-900 placeholder:text-slate-400 outline-none transition-all duration-200 focus:border-yellow-500 focus:ring-4 focus:ring-yellow-100"
               />
             </div>
 
@@ -120,7 +119,7 @@ export default function Login() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Enter your password"
-                  className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3.5 pr-20 text-base text-slate-900 placeholder:text-slate-400 placeholder:opacity-100 outline-none transition-all duration-200 focus:border-yellow-500 focus:ring-4 focus:ring-yellow-100"
+                  className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3.5 pr-20 text-base text-slate-900 placeholder:text-slate-400 outline-none transition-all duration-200 focus:border-yellow-500 focus:ring-4 focus:ring-yellow-100"
                 />
 
                 <button
@@ -132,6 +131,16 @@ export default function Login() {
                   {showPassword ? "Hide" : "Show"}
                 </button>
 
+              </div>
+
+              {/* Forgot Password Link */}
+              <div className="mt-3 text-right">
+                <Link
+                  href="/forgot-password"
+                  className="text-sm font-bold text-yellow-600 transition hover:text-blue-950 hover:underline"
+                >
+                  Forgot Password?
+                </Link>
               </div>
             </div>
 
