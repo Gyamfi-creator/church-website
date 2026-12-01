@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { supabase } from "../../lib/supabase";
 
 type Member = {
@@ -57,80 +57,85 @@ export default function AdminAttendance() {
   const [reportError, setReportError] = useState("");
   const [reportGenerated, setReportGenerated] = useState(false);
 
-  useEffect(() => {
-    const today = new Date();
-    const firstDay = new Date(today.getFullYear(), today.getMonth(), 1);
+  const loadMembers = useCallback(() =>
+    supabase.auth.getUser().then(async ({ data: authData }) => {
 
-    setServiceDate(localDate(today));
-    setReportStart(localDate(firstDay));
-    setReportEnd(localDate(today));
+      if (!authData.user) {
+        setError("Please log in first.");
+        setLoading(false);
+        return;
+      }
 
-    loadMembers();
-  }, []);
+      const { data: profile, error: profileError } = await supabase
+        .from("profiles")
+        .select("role")
+        .eq("id", authData.user.id)
+        .single();
 
-  async function loadMembers() {
+      if (
+        profileError ||
+        !profile ||
+        !["admin", "super_admin"].includes(profile.role)
+      ) {
+        setError("You are not authorized to access this page.");
+        setLoading(false);
+        return;
+      }
+
+      const { data, error: memberError } = await supabase
+        .from("profiles")
+        .select("id, full_name, membership_id, ministry")
+        .eq("role", "member")
+        .eq("approval_status", "approved")
+        .order("full_name");
+
+      if (memberError) {
+        setError(memberError.message);
+        setLoading(false);
+        return;
+      }
+
+      const memberList = (data || []) as Member[];
+      setMembers(memberList);
+
+      const uniqueMinistries = Array.from(
+        new Set(
+          memberList
+            .map((member) => member.ministry?.trim())
+            .filter((ministry): ministry is string => Boolean(ministry))
+        )
+      ).sort();
+
+      setMinistries(uniqueMinistries);
+
+      const initialAttendance: Record<string, AttendanceStatus> = {};
+
+      memberList.forEach((member) => {
+        initialAttendance[member.id] = "Present";
+      });
+
+      setAttendance(initialAttendance);
+      setLoading(false);
+    }), []);
+
+  function refreshMembers() {
     setLoading(true);
     setError("");
+    void loadMembers();
+  }
 
-    const { data: authData } = await supabase.auth.getUser();
+  useEffect(() => {
+    void Promise.resolve().then(() => {
+      const today = new Date();
+      const firstDay = new Date(today.getFullYear(), today.getMonth(), 1);
 
-    if (!authData.user) {
-      setError("Please log in first.");
-      setLoading(false);
-      return;
-    }
-
-    const { data: profile, error: profileError } = await supabase
-      .from("profiles")
-      .select("role")
-      .eq("id", authData.user.id)
-      .single();
-
-    if (
-      profileError ||
-      !profile ||
-      !["admin", "super_admin"].includes(profile.role)
-    ) {
-      setError("You are not authorized to access this page.");
-      setLoading(false);
-      return;
-    }
-
-    const { data, error: memberError } = await supabase
-      .from("profiles")
-      .select("id, full_name, membership_id, ministry")
-      .eq("role", "member")
-      .eq("approval_status", "approved")
-      .order("full_name");
-
-    if (memberError) {
-      setError(memberError.message);
-      setLoading(false);
-      return;
-    }
-
-    const memberList = (data || []) as Member[];
-    setMembers(memberList);
-
-    const uniqueMinistries = Array.from(
-      new Set(
-        memberList
-          .map((member) => member.ministry?.trim())
-          .filter((ministry): ministry is string => Boolean(ministry))
-      )
-    ).sort();
-
-    setMinistries(uniqueMinistries);
-
-    const initialAttendance: Record<string, AttendanceStatus> = {};
-
-    memberList.forEach((member) => {
-      initialAttendance[member.id] = "Present";
+      setServiceDate(localDate(today));
+      setReportStart(localDate(firstDay));
+      setReportEnd(localDate(today));
     });
 
-    setAttendance(initialAttendance);
-    setLoading(false);
-  }
+    void loadMembers();
+  }, [loadMembers]);
 
   const filteredMembers = useMemo(() => {
     return members.filter((member) => {
@@ -429,7 +434,7 @@ export default function AdminAttendance() {
         <div className="mx-auto max-w-3xl rounded-xl bg-white p-6 shadow">
           <p className="text-red-600">{error}</p>
           <button
-            onClick={loadMembers}
+            onClick={refreshMembers}
             className="mt-4 rounded-lg bg-blue-600 px-5 py-2 text-white"
           >
             Try Again

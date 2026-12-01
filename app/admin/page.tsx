@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import Image from "next/image";
 import { supabase } from "../lib/supabase";
 
 type Member = {
@@ -892,7 +893,7 @@ export default function AdminDashboard() {
             </h2>
 
             <p className="mt-2 text-gray-600">
-              Here's an overview of your church management activities.
+              Here&apos;s an overview of your church management activities.
             </p>
           </div>
 
@@ -1168,7 +1169,7 @@ export default function AdminDashboard() {
             </h3>
 
             <p className="mt-1 text-sm text-gray-500">
-              Fill in the event details and choose when it should appear on members' dashboards.
+              Fill in the event details and choose when it should appear on members&apos; dashboards.
             </p>
 
             <form onSubmit={saveEvent} className="mt-6 space-y-5">
@@ -1441,9 +1442,12 @@ export default function AdminDashboard() {
                               target="_blank"
                               rel="noreferrer"
                             >
-                              <img
+                              <Image
                                 src={event.flyer_url}
                                 alt={`${event.title} flyer`}
+                                width={1200}
+                                height={800}
+                                sizes="(max-width: 768px) 100vw, 50vw"
                                 className="max-h-64 w-full rounded-lg object-contain"
                               />
                             </a>
@@ -1569,7 +1573,7 @@ export default function AdminDashboard() {
                 Prayer Requests
               </h2>
               <p className="mt-1 text-sm text-gray-500">
-                Review members' requests, update their progress and send responses.
+                Review members&apos; requests, update their progress and send responses.
               </p>
             </div>
 

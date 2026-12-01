@@ -184,7 +184,7 @@ export default function Login() {
           {/* Register Link */}
           <div className="mt-8 border-t border-slate-100 pt-6 text-center">
             <p className="text-sm text-slate-600">
-              Don't have an account?
+              Don&apos;t have an account?
             </p>
 
             <Link

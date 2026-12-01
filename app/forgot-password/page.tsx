@@ -73,7 +73,7 @@ export default function ForgotPassword() {
           </h1>
 
           <p className="mt-3 text-sm leading-6 text-blue-200">
-            Don't worry. Enter your registered email address and we'll send
+            Don&apos;t worry. Enter your registered email address and we&apos;ll send
             you instructions to reset your password.
           </p>
         </div>

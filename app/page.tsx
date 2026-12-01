@@ -216,7 +216,7 @@ export default async function Home() {
 
             <p className="mt-4 text-sm leading-7 text-gray-600 sm:text-base">
               Our desire is to see individuals and families experience
-              God's love, grow in faith, and become active in the work
+              God&apos;s love, grow in faith, and become active in the work
               of His Kingdom.
             </p>
 

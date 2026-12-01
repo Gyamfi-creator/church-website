@@ -35,7 +35,7 @@ export default function About() {
             </h3>
             <p className="mt-4 leading-7 text-slate-600">
               To build a united community of believers who grow
-              in faith and share God's love.
+              in faith and share God&apos;s love.
             </p>
           </article>
 

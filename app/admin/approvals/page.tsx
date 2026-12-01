@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { supabase } from "../../lib/supabase";
 
@@ -23,47 +23,7 @@ export default function MemberApprovals() {
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
 
-  useEffect(() => {
-    checkAdminAndLoadApplicants();
-  }, []);
-
-  async function checkAdminAndLoadApplicants() {
-    setLoading(true);
-    setError("");
-
-    const {
-      data: { user },
-      error: userError,
-    } = await supabase.auth.getUser();
-
-    if (userError || !user) {
-      setError("Please log in to access this page.");
-      setLoading(false);
-      return;
-    }
-
-    const { data: profile, error: profileError } = await supabase
-      .from("profiles")
-      .select("role")
-      .eq("id", user.id)
-      .single();
-
-    if (
-      profileError ||
-      !profile ||
-      !["admin", "super_admin"].includes(profile.role)
-    ) {
-      setError("You are not authorized to access this page.");
-      setLoading(false);
-      return;
-    }
-
-    await loadApplicants();
-  }
-
-  async function loadApplicants() {
-    setError("");
-
+  const loadApplicants = useCallback(async () => {
     const { data, error: fetchError } = await supabase
       .from("profiles")
       .select(
@@ -76,11 +36,50 @@ export default function MemberApprovals() {
       setError(fetchError.message);
       setApplicants([]);
     } else {
+      setError("");
       setApplicants((data || []) as Applicant[]);
     }
 
     setLoading(false);
-  }
+  }, []);
+
+  useEffect(() => {
+    void supabase.auth
+      .getUser()
+      .then(async ({ data: { user }, error: userError }) => {
+        if (userError || !user) {
+          setError("Please log in to access this page.");
+          setLoading(false);
+          return;
+        }
+
+        const { data: profile, error: profileError } = await supabase
+          .from("profiles")
+          .select("role")
+          .eq("id", user.id)
+          .single();
+
+        if (
+          profileError ||
+          !profile ||
+          !["admin", "super_admin"].includes(profile.role)
+        ) {
+          setError("You are not authorized to access this page.");
+          setLoading(false);
+          return;
+        }
+
+        await loadApplicants();
+      })
+      .catch((requestError: unknown) => {
+        setError(
+          requestError instanceof Error
+            ? requestError.message
+            : "Unable to verify your account."
+        );
+        setLoading(false);
+      });
+  }, [loadApplicants]);
 
   async function updateApproval(
     applicant: Applicant,

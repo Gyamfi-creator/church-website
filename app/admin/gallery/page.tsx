@@ -1,7 +1,8 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import { supabase } from "../../lib/supabase";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -28,6 +29,7 @@ export default function AdminGalleryPage() {
   const [uploading, setUploading] = useState(false);
   const [photos, setPhotos] = useState<SelectedPhoto[]>([]);
   const [galleryPhotos, setGalleryPhotos] = useState<GalleryPhoto[]>([]);
+  const selectedPreviews = useRef(new Set<string>());
 
   const [eventTitle, setEventTitle] = useState("");
   const [eventDescription, setEventDescription] = useState("");
@@ -39,49 +41,7 @@ export default function AdminGalleryPage() {
 
   const [userId, setUserId] = useState("");
 
-  useEffect(() => {
-    checkAccess();
-
-    return () => {
-      photos.forEach((photo) => URL.revokeObjectURL(photo.preview));
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  async function checkAccess() {
-    setLoading(true);
-
-    const {
-      data: { user },
-      error: authError,
-    } = await supabase.auth.getUser();
-
-    if (authError || !user) {
-      router.replace("/login");
-      return;
-    }
-
-    const { data: profile, error: profileError } = await supabase
-      .from("profiles")
-      .select("role")
-      .eq("id", user.id)
-      .single();
-
-    if (
-      profileError ||
-      !profile ||
-      !["admin", "super_admin"].includes(profile.role)
-    ) {
-      router.replace("/dashboard");
-      return;
-    }
-
-    setUserId(user.id);
-    await loadGalleryPhotos();
-    setLoading(false);
-  }
-
-  async function loadGalleryPhotos() {
+  const loadGalleryPhotos = useCallback(async () => {
     const { data, error: loadError } = await supabase
       .from("gallery_photos")
       .select("*")
@@ -93,7 +53,45 @@ export default function AdminGalleryPage() {
     }
 
     setGalleryPhotos((data || []) as GalleryPhoto[]);
-  }
+  }, []);
+
+  useEffect(() => {
+    const previews = selectedPreviews.current;
+
+    void supabase.auth
+      .getUser()
+      .then(async ({ data: { user }, error: authError }) => {
+        if (authError || !user) {
+          router.replace("/login");
+          return;
+        }
+
+        const { data: profile, error: profileError } = await supabase
+          .from("profiles")
+          .select("role")
+          .eq("id", user.id)
+          .single();
+
+        if (
+          profileError ||
+          !profile ||
+          !["admin", "super_admin"].includes(profile.role)
+        ) {
+          router.replace("/dashboard");
+          return;
+        }
+
+        setUserId(user.id);
+        await loadGalleryPhotos();
+        setLoading(false);
+      });
+
+    return () => {
+      previews.forEach((preview) =>
+        URL.revokeObjectURL(preview)
+      );
+    };
+  }, [loadGalleryPhotos, router]);
 
   function handlePhotoSelection(
     event: React.ChangeEvent<HTMLInputElement>
@@ -126,9 +124,12 @@ export default function AdminGalleryPage() {
         continue;
       }
 
+      const preview = URL.createObjectURL(file);
+      selectedPreviews.current.add(preview);
+
       validPhotos.push({
         file,
-        preview: URL.createObjectURL(file),
+        preview,
         description: "",
       });
     }
@@ -139,13 +140,14 @@ export default function AdminGalleryPage() {
   }
 
   function removeSelectedPhoto(index: number) {
+    const photo = photos[index];
+
+    if (photo) {
+      URL.revokeObjectURL(photo.preview);
+      selectedPreviews.current.delete(photo.preview);
+    }
+
     setPhotos((previous) => {
-      const photo = previous[index];
-
-      if (photo) {
-        URL.revokeObjectURL(photo.preview);
-      }
-
       return previous.filter((_, i) => i !== index);
     });
   }
@@ -186,7 +188,7 @@ export default function AdminGalleryPage() {
         photo.file.name.split(".").pop()?.toLowerCase() || "jpg";
 
       const imagePath =
-        `${userId}/${Date.now()}-${crypto.randomUUID()}.${extension}`;
+        `${userId}/${crypto.randomUUID()}.${extension}`;
 
       const { error: uploadError } = await supabase.storage
         .from("church-gallery")
@@ -239,6 +241,7 @@ export default function AdminGalleryPage() {
 
       photos.slice(0, successfulUploads).forEach((photo) => {
         URL.revokeObjectURL(photo.preview);
+        selectedPreviews.current.delete(photo.preview);
       });
 
       setPhotos((previous) =>
@@ -409,9 +412,10 @@ export default function AdminGalleryPage() {
                 <button
                   type="button"
                   onClick={() => {
-                    photos.forEach((photo) =>
-                      URL.revokeObjectURL(photo.preview)
-                    );
+                    photos.forEach((photo) => {
+                      URL.revokeObjectURL(photo.preview);
+                      selectedPreviews.current.delete(photo.preview);
+                    });
                     setPhotos([]);
                   }}
                   disabled={uploading}
@@ -427,9 +431,12 @@ export default function AdminGalleryPage() {
                     key={photo.preview}
                     className="overflow-hidden rounded-xl border border-gray-200 bg-white"
                   >
-                    <img
+                    <Image
                       src={photo.preview}
                       alt={photo.file.name}
+                      width={640}
+                      height={384}
+                      unoptimized
                       className="h-48 w-full object-cover"
                     />
 
@@ -544,9 +551,12 @@ export default function AdminGalleryPage() {
                   key={photo.id}
                   className="overflow-hidden rounded-xl border border-gray-200"
                 >
-                  <img
+                  <Image
                     src={getImageUrl(photo.image_path)}
                     alt={photo.title}
+                    width={800}
+                    height={600}
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                     className="h-56 w-full object-cover"
                   />
 

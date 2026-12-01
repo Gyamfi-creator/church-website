@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { supabase } from "../lib/supabase";
 
@@ -406,34 +407,6 @@ export default function DashboardPage() {
     return () => window.clearInterval(interval);
   }, [approvalStatus, loadEvents]);
 
-  useEffect(() => {
-    if (activeMenu === "My Attendance" && !attendanceLoaded) {
-      void loadAttendance();
-    }
-
-    if (activeMenu === "My Contributions" && !contributionsLoaded) {
-      void loadContributions();
-    }
-
-    if (activeMenu === "Prayer Requests" && !prayerLoaded) {
-      void loadPrayerRequests();
-    }
-
-    if (activeMenu === "Events" && !eventsLoaded) {
-      void loadEvents();
-    }
-  }, [
-    activeMenu,
-    attendanceLoaded,
-    contributionsLoaded,
-    prayerLoaded,
-    eventsLoaded,
-    loadAttendance,
-    loadContributions,
-    loadPrayerRequests,
-    loadEvents,
-  ]);
-
   const attendanceStats = useMemo(
     () => ({
       present: attendance.filter((item) => item.status === "Present").length,
@@ -591,6 +564,22 @@ export default function DashboardPage() {
     setActiveMenu(item);
     setMobileMenuOpen(false);
     setProfileMessage("");
+
+    if (item === "My Attendance" && !attendanceLoaded) {
+      void loadAttendance();
+    }
+
+    if (item === "My Contributions" && !contributionsLoaded) {
+      void loadContributions();
+    }
+
+    if (item === "Prayer Requests" && !prayerLoaded) {
+      void loadPrayerRequests();
+    }
+
+    if (item === "Events" && !eventsLoaded) {
+      void loadEvents();
+    }
   }
 
   const cardClass = "rounded-xl bg-white p-6 shadow-sm";
@@ -630,9 +619,12 @@ export default function DashboardPage() {
                 rel="noopener noreferrer"
                 className="block"
               >
-                <img
+                <Image
                   src={event.flyer_url}
                   alt={`${event.title} event flyer`}
+                  width={1200}
+                  height={800}
+                  sizes="(max-width: 768px) 100vw, 50vw"
                   className="max-h-80 w-full object-contain"
                 />
               </a>

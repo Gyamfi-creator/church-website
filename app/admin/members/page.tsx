@@ -26,59 +26,68 @@ export default function MemberManagement() {
   const [selectedBranch, setSelectedBranch] = useState("All");
   const [selectedRole, setSelectedRole] = useState("All");
 
-  const loadMembers = useCallback(async () => {
-    setLoading(true);
-    setError("");
+  const loadMembers = useCallback(() =>
+    supabase.auth
+      .getUser()
+      .then(async ({ data: authData, error: authError }) => {
+        try {
 
-    try {
-      const { data: authData, error: authError } =
-        await supabase.auth.getUser();
+          if (authError || !authData.user) {
+            setError("Please log in to continue.");
+            return;
+          }
 
-      if (authError || !authData.user) {
-        setError("Please log in to continue.");
-        return;
-      }
+          const { data: profile, error: profileError } =
+            await supabase
+              .from("profiles")
+              .select("role")
+              .eq("id", authData.user.id)
+              .single();
 
-      const { data: profile, error: profileError } =
-        await supabase
-          .from("profiles")
-          .select("role")
-          .eq("id", authData.user.id)
-          .single();
+          if (
+            profileError ||
+            !profile ||
+            !["admin", "super_admin"].includes(profile.role)
+          ) {
+            setError("You do not have permission to view this page.");
+            return;
+          }
 
-      if (
-        profileError ||
-        !profile ||
-        !["admin", "super_admin"].includes(profile.role)
-      ) {
-        setError("You do not have permission to view this page.");
-        return;
-      }
+          const { data, error: membersError } = await supabase
+            .from("profiles")
+            .select(
+              "id, full_name, email, phone, membership_id, branch, ministry, role"
+            )
+            .order("full_name", { ascending: true });
 
-      const { data, error: membersError } = await supabase
-        .from("profiles")
-        .select(
-          "id, full_name, email, phone, membership_id, branch, ministry, role"
-        )
-        .order("full_name", { ascending: true });
+          if (membersError) {
+            setError(membersError.message);
+            return;
+          }
 
-      if (membersError) {
-        setError(membersError.message);
-        return;
-      }
-
-      setMembers(data || []);
-    } catch (err) {
-      console.error("Members loading error:", err);
-      setError("Something went wrong while loading members.");
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+          setMembers(data || []);
+        } catch (err) {
+          console.error("Members loading error:", err);
+          setError("Something went wrong while loading members.");
+        } finally {
+          setLoading(false);
+        }
+      })
+      .catch((err) => {
+        console.error("Members loading error:", err);
+        setError("Something went wrong while loading members.");
+        setLoading(false);
+      }), []);
 
   useEffect(() => {
     loadMembers();
   }, [loadMembers]);
+
+  function refreshMembers() {
+    setLoading(true);
+    setError("");
+    void loadMembers();
+  }
 
   const ministries = useMemo(
     () =>
@@ -222,7 +231,7 @@ export default function MemberManagement() {
             </div>
 
             <button
-              onClick={loadMembers}
+              onClick={refreshMembers}
               disabled={loading}
               className="rounded-lg bg-blue-950 px-5 py-3 text-sm font-semibold text-white hover:bg-blue-800 disabled:opacity-50"
             >
@@ -386,7 +395,7 @@ export default function MemberManagement() {
                 <p>{error}</p>
 
                 <button
-                  onClick={loadMembers}
+                  onClick={refreshMembers}
                   className="mt-3 font-semibold underline"
                 >
                   Try Again

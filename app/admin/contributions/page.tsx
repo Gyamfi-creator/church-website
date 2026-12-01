@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { supabase } from "../../lib/supabase";
 
 type Member = {
@@ -46,7 +46,8 @@ export default function ContributionsPage() {
   const [bulkAmount, setBulkAmount] = useState("");
   const [contributionType, setContributionType] = useState("Tithe");
   const [currency, setCurrency] = useState("GHS");
-  const [contributionDate, setContributionDate] = useState("");
+  const [contributionDate, setContributionDate] =
+    useState("");
   const [paymentMethod, setPaymentMethod] = useState("Cash");
   const [notes, setNotes] = useState("");
   const [loading, setLoading] = useState(true);
@@ -68,82 +69,84 @@ export default function ContributionsPage() {
   const [reportError, setReportError] = useState("");
   const [reportGenerated, setReportGenerated] = useState(false);
 
-  useEffect(() => {
-    const today = new Date();
-    const firstDay = new Date(today.getFullYear(), today.getMonth(), 1);
+  const loadMembers = useCallback(() =>
+    supabase.auth.getUser().then(async ({ data: { user }, error: authError }) => {
 
-    setContributionDate(formatDate(today));
-    setReportStart(formatDate(firstDay));
-    setReportEnd(formatDate(today));
+      if (authError || !user) {
+        setError("Please log in to continue.");
+        setLoading(false);
+        return;
+      }
 
-    loadMembers();
-  }, []);
+      const { data: admin, error: adminError } = await supabase
+        .from("profiles")
+        .select("role")
+        .eq("id", user.id)
+        .single();
 
-  async function loadMembers() {
+      if (adminError || !["admin", "super_admin"].includes(admin?.role)) {
+        setError("You are not authorized to manage contributions.");
+        setLoading(false);
+        return;
+      }
+
+      const { data, error: membersError } = await supabase
+        .from("profiles")
+        .select("id, full_name, membership_id, ministry")
+        .eq("role", "member")
+        .eq("approval_status", "approved")
+        .order("full_name");
+
+      if (membersError) {
+        setError(membersError.message);
+        setLoading(false);
+        return;
+      }
+
+      const memberList = (data || []) as Member[];
+      setMembers(memberList);
+
+      const uniqueMinistries = Array.from(
+        new Set(
+          memberList
+            .map((member) => member.ministry?.trim())
+            .filter((ministry): ministry is string => Boolean(ministry))
+        )
+      ).sort();
+
+      setMinistries(uniqueMinistries);
+
+      const initialEntries: Record<string, ContributionEntry> = {};
+
+      memberList.forEach((member) => {
+        initialEntries[member.id] = {
+          amount: "",
+          selected: false,
+        };
+      });
+
+      setEntries(initialEntries);
+      setLoading(false);
+    }), []);
+
+  function refreshMembers() {
     setLoading(true);
     setError("");
+    void loadMembers();
+  }
 
-    const {
-      data: { user },
-      error: authError,
-    } = await supabase.auth.getUser();
+  useEffect(() => {
+    void Promise.resolve().then(() => {
+      const today = new Date();
+      const firstDay = new Date(today.getFullYear(), today.getMonth(), 1);
 
-    if (authError || !user) {
-      setError("Please log in to continue.");
-      setLoading(false);
-      return;
-    }
-
-    const { data: admin, error: adminError } = await supabase
-      .from("profiles")
-      .select("role")
-      .eq("id", user.id)
-      .single();
-
-    if (adminError || !["admin", "super_admin"].includes(admin?.role)) {
-      setError("You are not authorized to manage contributions.");
-      setLoading(false);
-      return;
-    }
-
-    const { data, error: membersError } = await supabase
-      .from("profiles")
-      .select("id, full_name, membership_id, ministry")
-      .eq("role", "member")
-      .eq("approval_status", "approved")
-      .order("full_name");
-
-    if (membersError) {
-      setError(membersError.message);
-      setLoading(false);
-      return;
-    }
-
-    const memberList = (data || []) as Member[];
-    setMembers(memberList);
-
-    const uniqueMinistries = Array.from(
-      new Set(
-        memberList
-          .map((member) => member.ministry?.trim())
-          .filter((ministry): ministry is string => Boolean(ministry))
-      )
-    ).sort();
-
-    setMinistries(uniqueMinistries);
-
-    const initialEntries: Record<string, ContributionEntry> = {};
-
-    memberList.forEach((member) => {
-      initialEntries[member.id] = {
-        amount: "",
-        selected: false,
-      };
+      setContributionDate(formatDate(today));
+      setReportStart(formatDate(firstDay));
+      setReportEnd(formatDate(today));
     });
 
-    setEntries(initialEntries);
-    setLoading(false);
-  }
+    void loadMembers();
+  }, [loadMembers]);
 
   const filteredMembers = useMemo(() => {
     return members.filter((member) => {
@@ -564,7 +567,7 @@ export default function ContributionsPage() {
         <div className="mx-auto max-w-3xl rounded-xl bg-white p-6 shadow">
           <p className="text-red-600">{error}</p>
           <button
-            onClick={loadMembers}
+            onClick={refreshMembers}
             className="mt-4 rounded-lg bg-blue-600 px-5 py-2 text-white"
           >
             Try Again

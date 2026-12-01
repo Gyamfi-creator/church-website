@@ -3,6 +3,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { supabase } from "../lib/supabase";
 
 type GalleryPhoto = {
@@ -187,10 +188,13 @@ export default function PublicGalleryPage() {
                     className="relative block w-full overflow-hidden text-left"
                     aria-label={`View ${photo.title}`}
                   >
-                    <img
+                    <Image
                       src={getImageUrl(photo.image_path)}
                       alt={photo.title}
+                      width={800}
+                      height={600}
                       loading="lazy"
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                       className="h-64 w-full object-cover transition duration-500 group-hover:scale-105"
                     />
 
@@ -249,9 +253,12 @@ export default function PublicGalleryPage() {
               ×
             </button>
 
-            <img
+            <Image
               src={getImageUrl(selectedPhoto.image_path)}
               alt={selectedPhoto.title}
+              width={1600}
+              height={1200}
+              sizes="100vw"
               className="max-h-[65vh] w-full bg-black object-contain"
             />
 
@@ -284,7 +291,7 @@ export default function PublicGalleryPage() {
         </p>
 
         <p className="mt-3 text-xs text-blue-200">
-         © 2026 ChurchConnect. All rights reserved.r
+          © 2026 ChurchConnect. All rights reserved.
         </p>
       </footer>
 

@@ -3,6 +3,7 @@
 
 import { useState } from "react";
 import type { FormEvent } from "react";
+import Link from "next/link";
 import { supabase } from "../lib/supabase";
 
 export default function Register() {
@@ -129,12 +130,12 @@ export default function Register() {
               by the church administration.
             </p>
 
-            <a
+            <Link
               href="/"
               className="mt-8 inline-block rounded-lg bg-blue-950 px-6 py-3 font-bold text-white transition hover:bg-yellow-500 hover:text-blue-950"
             >
               Return to Homepage
-            </a>
+            </Link>
           </div>
         ) : (
           <form
@@ -308,10 +309,10 @@ export default function Register() {
               >
                 <option value="">Select a ministry</option>
                 <option value="Youth Ministry">Youth Ministry</option>
-                <option value="Women's Ministry">Women's Ministry</option>
-                <option value="Men's Ministry">Men's Ministry</option>
+                <option value="Women's Ministry">Women&apos;s Ministry</option>
+                <option value="Men's Ministry">Men&apos;s Ministry</option>
                 <option value="Children's Ministry">
-                  Children's Ministry
+                  Children&apos;s Ministry
                 </option>
                 <option value="Worship Ministry">Worship Ministry</option>
                 <option value="Evangelism Ministry">
