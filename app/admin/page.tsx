@@ -1012,7 +1012,7 @@ export default function AdminDashboard() {
             Quick Actions
           </h2>
 
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             <Link
               href="/admin/members"
               className="rounded-xl bg-blue-950 p-6 text-white shadow transition hover:-translate-y-1 hover:bg-blue-900"
@@ -1068,6 +1068,21 @@ export default function AdminDashboard() {
               </p>
               <p className="mt-5 text-sm font-semibold">
                 Open Contributions →
+              </p>
+            </Link>
+
+            <Link
+              href="/admin/gallery"
+              className="rounded-xl bg-pink-700 p-6 text-white shadow transition hover:-translate-y-1 hover:bg-pink-800"
+            >
+              <h3 className="text-lg font-bold">
+                Gallery Management
+              </h3>
+              <p className="mt-2 text-sm text-pink-100">
+                Upload church photographs, manage descriptions and delete uploaded pictures.
+              </p>
+              <p className="mt-5 text-sm font-semibold">
+                Manage Gallery →
               </p>
             </Link>
           </div>

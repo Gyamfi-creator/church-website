@@ -284,7 +284,7 @@ export default function PublicGalleryPage() {
         </p>
 
         <p className="mt-3 text-xs text-blue-200">
-         © 2026 ChurchConnect. All rights reserved.
+         © 2026 ChurchConnect. All rights reserved.r
         </p>
       </footer>
 
