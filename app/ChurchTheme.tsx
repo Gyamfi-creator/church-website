@@ -7,10 +7,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import {
-  CHURCH_THEME_SETTINGS_ENABLED,
-  DEFAULT_CHURCH_THEME,
-} from "./lib/churchTheme";
+import { DEFAULT_CHURCH_THEME } from "./lib/churchTheme";
 import type { ChurchThemeSettings } from "./lib/churchTheme";
 import { supabase } from "./lib/supabase";
 
@@ -38,8 +35,6 @@ export default function ChurchThemeProvider({
   const [loadError, setLoadError] = useState("");
 
   useEffect(() => {
-    if (!CHURCH_THEME_SETTINGS_ENABLED) return;
-
     let active = true;
 
     async function loadTheme() {

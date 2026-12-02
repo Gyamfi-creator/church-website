@@ -11,6 +11,3 @@ export const DEFAULT_CHURCH_THEME: ChurchThemeSettings = {
   hero_headline:
     "Empowered by the Holy Spirit and grounded in the Gospel, we are called to raise disciples, transform lives, and shine the light of Jesus Christ in every sphere of society.",
 };
-
-export const CHURCH_THEME_SETTINGS_ENABLED =
-  process.env.NEXT_PUBLIC_CHURCH_THEME_SETTINGS_ENABLED === "true";

@@ -2,14 +2,8 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import ChurchLoader from "../ChurchLoader";
-import {
-  CHURCH_THEME_SETTINGS_ENABLED,
-  DEFAULT_CHURCH_THEME,
-} from "../lib/churchTheme";
+import { DEFAULT_CHURCH_THEME } from "../lib/churchTheme";
 import { supabase } from "../lib/supabase";
-
-const themeSettingsDisabledMessage =
-  "Theme editing is disabled until the church theme settings migration is applied. Then set NEXT_PUBLIC_CHURCH_THEME_SETTINGS_ENABLED=true and restart the app.";
 
 export default function ChurchThemeManager() {
   const [themeYear, setThemeYear] = useState(
@@ -21,14 +15,12 @@ export default function ChurchThemeManager() {
   const [heroHeadline, setHeroHeadline] = useState(
     DEFAULT_CHURCH_THEME.hero_headline
   );
-  const [loading, setLoading] = useState(CHURCH_THEME_SETTINGS_ENABLED);
+  const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
 
   useEffect(() => {
-    if (!CHURCH_THEME_SETTINGS_ENABLED) return;
-
     let active = true;
 
     async function loadThemeSettings() {
@@ -107,11 +99,6 @@ export default function ChurchThemeManager() {
     event.preventDefault();
     setErrorMessage("");
     setSuccessMessage("");
-
-    if (!CHURCH_THEME_SETTINGS_ENABLED) {
-      setErrorMessage(themeSettingsDisabledMessage);
-      return;
-    }
 
     const parsedYear = Number(themeYear);
     const normalizedTheme = themeText.trim();
@@ -215,18 +202,7 @@ export default function ChurchThemeManager() {
         </p>
       )}
 
-      {!CHURCH_THEME_SETTINGS_ENABLED ? (
-        <p
-          role="status"
-          className="rounded-lg bg-blue-50 p-3 text-sm text-blue-900"
-        >
-          Theme editing is disabled until the church theme settings migration
-          is applied. Set this environment variable and restart the app:
-          <code className="mt-2 block max-w-full break-all rounded-md bg-blue-100 px-2 py-1 text-xs text-blue-950">
-            NEXT_PUBLIC_CHURCH_THEME_SETTINGS_ENABLED=true
-          </code>
-        </p>
-      ) : loading ? (
+      {loading ? (
         <ChurchLoader label="Loading theme settings..." />
       ) : (
         <form onSubmit={saveThemeSettings} className="space-y-5">
