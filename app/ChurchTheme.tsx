@@ -46,7 +46,12 @@ export default function ChurchThemeProvider({
           .maybeSingle();
 
         if (error) {
-          console.error("Church theme loading error:", error);
+          console.error("Church theme loading error:", {
+            code: error.code,
+            message: error.message,
+            details: error.details,
+            hint: error.hint,
+          });
           if (active) {
             setLoadError(
               "The saved church theme could not be loaded. Showing the default theme."
