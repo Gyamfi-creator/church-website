@@ -3,6 +3,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import ChurchLoader from "../../ChurchLoader";
 import { supabase } from "../../lib/supabase";
 
 type Applicant = {
@@ -167,8 +168,8 @@ export default function MemberApprovals() {
         )}
 
         {loading ? (
-          <div className="rounded-xl bg-white p-8 text-center shadow-sm">
-            Loading applications...
+          <div className="rounded-xl bg-white shadow-sm">
+            <ChurchLoader label="Loading applications..." />
           </div>
         ) : !error && applicants.length === 0 ? (
           <div className="rounded-xl bg-white p-10 text-center shadow-sm">

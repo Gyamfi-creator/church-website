@@ -12,8 +12,13 @@ interface PublicNavbarProps {
 function PublicNavbarContent({ children }: PublicNavbarProps) {
   const pathname = usePathname();
 
-  // Hide the public navbar on dashboard pages.
-  if (pathname === "/dashboard" || pathname.startsWith("/dashboard/")) {
+  // Keep the member and admin portals separate from public navigation.
+  if (
+    pathname === "/dashboard" ||
+    pathname.startsWith("/dashboard/") ||
+    pathname === "/admin" ||
+    pathname.startsWith("/admin/")
+  ) {
     return null;
   }
 

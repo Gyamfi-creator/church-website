@@ -3,6 +3,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import ChurchLoader from "../../ChurchLoader";
 import { supabase } from "../../lib/supabase";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -299,11 +300,7 @@ export default function AdminGalleryPage() {
   }
 
   if (loading) {
-    return (
-      <main className="min-h-screen flex items-center justify-center">
-        <p className="text-gray-600">Loading Gallery Manager...</p>
-      </main>
-    );
+    return <ChurchLoader fullScreen label="Loading Gallery Manager..." />;
   }
 
   return (

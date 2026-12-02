@@ -6,6 +6,7 @@ import type { FormEvent } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
+import ChurchLoader from "../ChurchLoader";
 import { supabase } from "../lib/supabase";
 
 type Profile = {
@@ -64,6 +65,39 @@ const menuItems = [
   "Prayer Requests",
   "My Ministries",
   "Events",
+];
+
+const overviewActions = [
+  {
+    item: "My Profile",
+    description: "View and manage your profile",
+    icon: "◉",
+  },
+  {
+    item: "My Attendance",
+    description: "View and manage your attendance",
+    icon: "✓",
+  },
+  {
+    item: "My Contributions",
+    description: "Submit and view your gifts",
+    icon: "₵",
+  },
+  {
+    item: "Prayer Requests",
+    description: "Send a prayer request",
+    icon: "♡",
+  },
+  {
+    item: "My Ministries",
+    description: "View and manage your ministries",
+    icon: "✦",
+  },
+  {
+    item: "Events",
+    description: "Discover upcoming church events",
+    icon: "◷",
+  },
 ];
 
 const emptyProfile: Profile = {
@@ -663,13 +697,7 @@ export default function DashboardPage() {
   }
 
   if (loadingProfile) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-100">
-        <p className="font-semibold text-blue-950">
-          Loading your member profile...
-        </p>
-      </div>
-    );
+    return <ChurchLoader fullScreen label="Loading your member profile..." />;
   }
 
   if (approvalStatus !== "approved") {
@@ -779,16 +807,26 @@ export default function DashboardPage() {
       </aside>
 
       <main className="min-w-0 w-full flex-1 px-4 py-5 sm:px-6 md:p-10">
-        <div className="mb-6 flex items-center justify-between md:hidden">
-          <div>
-            <h1 className="text-xl font-extrabold text-blue-950">C.O.P</h1>
-            <p className="text-xs text-slate-500">Member Portal</p>
+        <div className="mb-7 flex items-center justify-between md:hidden">
+          <div className="flex items-center gap-3">
+            <div className="grid h-11 w-11 place-items-center rounded-xl bg-gradient-to-br from-blue-950 to-blue-800 text-xs font-black text-yellow-400 shadow-md">
+              C.O.P
+            </div>
+            <div>
+              <p className="text-sm font-extrabold tracking-wide text-blue-950">
+                Member Portal
+              </p>
+              <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-500">
+                Nsesereso District
+              </p>
+            </div>
           </div>
 
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="rounded-lg bg-blue-950 px-4 py-3 text-2xl text-white"
+            className="grid h-12 w-12 place-items-center rounded-2xl bg-blue-950 text-2xl text-white shadow-md transition hover:bg-blue-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-500"
             aria-label="Toggle dashboard menu"
+            aria-expanded={mobileMenuOpen}
           >
             {mobileMenuOpen ? "✕" : "☰"}
           </button>
@@ -830,124 +868,239 @@ export default function DashboardPage() {
           </div>
         )}
 
-        <header className="mb-8 flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <p className="text-sm text-slate-500">
-              Member Portal / {activeMenu}
+        <header className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="min-w-0">
+            <p className="inline-flex items-center gap-2 rounded-full bg-blue-100/80 px-3 py-1 text-xs font-semibold text-blue-900">
+              <span
+                aria-hidden="true"
+                className="h-1.5 w-1.5 rounded-full bg-yellow-500"
+              />
+              <span>Member Portal</span>
+              <span aria-hidden="true" className="text-blue-400">
+                /
+              </span>
+              <span>{activeMenu}</span>
             </p>
-            <h2 className="mt-1 text-3xl font-bold text-blue-950">
-              {activeMenu}
-            </h2>
+            <div className="mt-3 flex items-center gap-3">
+              <span
+                aria-hidden="true"
+                className="h-9 w-1 rounded-full bg-yellow-400"
+              />
+              <h2 className="text-3xl font-extrabold tracking-tight text-blue-950 sm:text-4xl">
+                {activeMenu}
+              </h2>
+            </div>
           </div>
 
-          <div className="rounded-xl bg-white px-5 py-3 shadow-sm">
-            <p className="font-semibold text-blue-950">
-              Welcome, {profile.fullName || "Member"}!
-            </p>
-            <p className="text-sm text-slate-500">{profile.email}</p>
+          <div className="flex min-w-0 items-center gap-3 rounded-2xl border border-blue-100 bg-gradient-to-br from-white to-blue-50 px-4 py-3 shadow-sm sm:px-5">
+            <div
+              aria-hidden="true"
+              className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-blue-950 text-base font-bold text-yellow-400 ring-4 ring-yellow-100"
+            >
+              {profile.fullName?.trim().slice(0, 1).toUpperCase() || "M"}
+            </div>
+            <div className="min-w-0">
+              <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500">
+                Welcome back
+              </p>
+              <p className="truncate text-sm font-extrabold text-blue-950 sm:text-base">
+                {profile.fullName || "Member"}
+              </p>
+              <p className="truncate text-xs text-slate-500">{profile.email}</p>
+            </div>
           </div>
         </header>
 
         {activeMenu === "Overview" && (
           <>
-            <section className="mb-8 rounded-2xl bg-gradient-to-r from-blue-950 to-blue-800 p-8 text-white shadow-lg">
-              <p className="mb-2 font-semibold text-yellow-400">
-                Welcome to your church family
-              </p>
+            <section className="relative isolate mb-8 overflow-hidden rounded-3xl bg-gradient-to-br from-blue-950 via-blue-900 to-indigo-950 p-6 text-white shadow-xl shadow-blue-950/10 sm:p-8 lg:p-10">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
+              >
+                <div className="absolute -right-16 -top-20 h-64 w-64 rounded-full bg-yellow-400/10 blur-3xl" />
+                <div className="absolute -bottom-28 left-1/3 h-64 w-64 rounded-full bg-sky-400/10 blur-3xl" />
+              </div>
 
-              <h3 className="mb-3 text-3xl font-bold">
-                Grow in Faith. Connect. Serve.
-              </h3>
+              <div className="relative flex flex-col gap-7 md:flex-row md:items-end md:justify-between">
+                <div className="max-w-2xl">
+                  <p className="inline-flex items-center gap-2 rounded-full border border-yellow-300/20 bg-yellow-300/10 px-3 py-1.5 text-xs font-semibold tracking-wide text-yellow-300">
+                    <span aria-hidden="true">✦</span>
+                    Welcome to your church family
+                  </p>
 
-              <p className="max-w-2xl text-blue-100">
-                Stay connected with your church, follow your spiritual journey
-                and participate in our community.
-              </p>
+                  <h3 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-4xl">
+                    Grow in Faith. Connect.{" "}
+                    <span className="text-yellow-300">Serve.</span>
+                  </h3>
+
+                  <p className="mt-4 max-w-2xl text-sm leading-7 text-blue-100 sm:text-base">
+                    Stay connected with your church, follow your spiritual
+                    journey, and participate in our community.
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/10 p-4 backdrop-blur-sm md:min-w-56 md:flex-col md:items-start">
+                  <span className="flex h-12 w-12 flex-none items-center justify-center rounded-xl bg-yellow-400 text-sm font-black tracking-wide text-blue-950 shadow-lg shadow-yellow-950/20">
+                    C.O.P
+                  </span>
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-[0.16em] text-blue-200">
+                      Your member journey
+                    </p>
+                    <p className="mt-1 font-bold text-white">
+                      One Church. One Family.
+                    </p>
+                  </div>
+                </div>
+              </div>
             </section>
 
-            <section className="mb-8 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+            <section
+              aria-label="Membership summary"
+              className="mb-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
+            >
               {[
                 {
                   title: "Attendance",
                   value: attendanceLoaded ? attendance.length : "—",
                   note: "Recorded services",
+                  icon: "✓",
+                  iconStyle: "bg-sky-50 text-sky-700",
                 },
                 {
                   title: "Contributions",
                   value: contributionsLoaded ? contributions.length : "—",
                   note: "Recorded gifts",
+                  icon: "₵",
+                  iconStyle: "bg-emerald-50 text-emerald-700",
                 },
                 {
                   title: "Ministry",
                   value: profile.ministry ? "Assigned" : "Not assigned",
                   note: profile.ministry || "Contact the church office",
+                  icon: "✦",
+                  iconStyle: "bg-yellow-50 text-yellow-700",
                 },
                 {
                   title: "Events",
                   value: eventsLoaded ? events.length : "—",
                   note: "Published events",
+                  icon: "◷",
+                  iconStyle: "bg-violet-50 text-violet-700",
                 },
               ].map((item) => (
-                <div key={item.title} className={cardClass}>
-                  <p className="text-sm text-slate-500">{item.title}</p>
-                  <h4 className="my-3 text-2xl font-bold text-blue-950">
-                    {item.value}
-                  </h4>
-                  <p className="text-sm text-slate-400">{item.note}</p>
-                </div>
+                <article
+                  key={item.title}
+                  className="group min-w-0 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-yellow-300 hover:shadow-md sm:p-6"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold uppercase tracking-[0.16em] text-slate-500">
+                        {item.title}
+                      </p>
+                      <p className="mt-3 min-h-9 break-words text-2xl font-extrabold tracking-tight text-blue-950 sm:text-3xl">
+                        {item.value}
+                      </p>
+                    </div>
+                    <span
+                      aria-hidden="true"
+                      className={`flex h-11 w-11 flex-none items-center justify-center rounded-xl text-xl ${item.iconStyle}`}
+                    >
+                      {item.icon}
+                    </span>
+                  </div>
+                  <p className="mt-2 break-words text-sm text-slate-500">
+                    {item.note}
+                  </p>
+                  <div className="mt-4 h-1 w-12 rounded-full bg-yellow-400 transition-all duration-300 group-hover:w-16" />
+                </article>
               ))}
             </section>
 
-            <section className={`${cardClass} mb-8`}>
-              <h3 className="mb-4 text-xl font-bold text-blue-950">
-                Quick Actions
-              </h3>
+            <section className="mb-8 rounded-3xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-7">
+              <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+                <div>
+                  <h3 className="text-xl font-extrabold text-blue-950">
+                    Quick Actions
+                  </h3>
+                  <p className="mt-1 text-sm text-slate-500">
+                    Jump straight to your member tools.
+                  </p>
+                </div>
+                <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-500">
+                  {overviewActions.length} shortcuts
+                </span>
+              </div>
 
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {menuItems.slice(1).map((item) => (
+              <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                {overviewActions.map((action) => (
                   <button
-                    key={item}
-                    onClick={() => selectMenu(item)}
-                    className="rounded-lg border border-slate-200 p-4 text-left transition hover:border-yellow-500 hover:bg-yellow-50"
+                    key={action.item}
+                    onClick={() => selectMenu(action.item)}
+                    className="group flex min-h-36 flex-col items-start rounded-2xl border border-slate-200 p-4 text-left transition duration-200 hover:-translate-y-0.5 hover:border-yellow-400 hover:bg-yellow-50/60 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
                   >
-                    <span className="font-semibold text-blue-950">
-                      {item}
+                    <span className="mb-4 flex w-full items-center justify-between">
+                      <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-lg font-bold text-blue-800 transition group-hover:bg-yellow-100 group-hover:text-yellow-800">
+                        {action.icon}
+                      </span>
+                      <span
+                        aria-hidden="true"
+                        className="text-lg text-slate-400 transition group-hover:translate-x-1 group-hover:text-blue-800"
+                      >
+                        →
+                      </span>
                     </span>
-
-                    <p className="mt-1 text-sm text-slate-500">
-                      {item === "Prayer Requests"
-                        ? "Send a prayer request"
-                        : item === "My Contributions"
-                          ? "Submit and view your gifts"
-                          : item === "Events"
-                            ? "Discover upcoming church events"
-                            : `View and manage ${item.toLowerCase()}`}
-                    </p>
+                    <span className="font-bold text-blue-950">
+                      {action.item}
+                    </span>
+                    <span className="mt-1 text-sm leading-6 text-slate-500">
+                      {action.description}
+                    </span>
                   </button>
                 ))}
               </div>
             </section>
 
-            <section className={cardClass}>
+            <section className="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-7">
               <div className="mb-4 flex items-center justify-between">
-                <h3 className="text-xl font-bold text-blue-950">
-                  Upcoming Events
-                </h3>
+                <div>
+                  <h3 className="text-xl font-extrabold text-blue-950">
+                    Upcoming Events
+                  </h3>
+                  <p className="mt-1 text-sm text-slate-500">
+                    What&apos;s happening in our church family.
+                  </p>
+                </div>
 
                 <button
                   onClick={() => selectMenu("Events")}
-                  className="text-sm font-semibold text-blue-700 hover:underline"
+                  className="inline-flex items-center gap-2 rounded-full border border-slate-200 px-4 py-2 text-sm font-semibold text-blue-800 transition hover:border-yellow-400 hover:bg-yellow-50"
                 >
-                  View all
+                  <span className="hidden sm:inline">View all</span>
+                  <span className="sm:hidden">All</span>
+                  <span aria-hidden="true">→</span>
                 </button>
               </div>
 
               {eventsError ? (
                 <Notice>{eventsError}</Notice>
               ) : events.length === 0 ? (
-                <p className="text-slate-500">
-                  No published events available yet.
-                </p>
+                <div className="flex flex-col items-center rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-5 py-9 text-center">
+                  <span
+                    aria-hidden="true"
+                    className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-xl text-blue-800 shadow-sm"
+                  >
+                    ◷
+                  </span>
+                  <p className="mt-4 font-bold text-blue-950">
+                    No published events available yet.
+                  </p>
+                  <p className="mt-1 max-w-md text-sm leading-6 text-slate-500">
+                    New church events will appear here as soon as they&apos;re
+                    announced.
+                  </p>
+                </div>
               ) : (
                 <div className="grid gap-4 md:grid-cols-2">
                   {events.slice(0, 4).map((event) => (
@@ -1155,7 +1308,7 @@ export default function DashboardPage() {
               </div>
 
               {loadingAttendance ? (
-                <p className="text-slate-500">Loading attendance...</p>
+                <ChurchLoader label="Loading attendance..." />
               ) : attendance.length === 0 ? (
                 <p className="text-slate-500">
                   No attendance records found.
@@ -1380,7 +1533,7 @@ export default function DashboardPage() {
               {contributionError && <Notice>{contributionError}</Notice>}
 
               {loadingContributions ? (
-                <p className="text-slate-500">Loading contributions...</p>
+                <ChurchLoader label="Loading contributions..." />
               ) : contributions.length === 0 ? (
                 <p className="text-slate-500">
                   You have no contribution records yet.
@@ -1507,9 +1660,7 @@ export default function DashboardPage() {
               {prayerError && <Notice>{prayerError}</Notice>}
 
               {loadingPrayer ? (
-                <p className="text-slate-500">
-                  Loading your prayer requests...
-                </p>
+                <ChurchLoader label="Loading your prayer requests..." />
               ) : prayerRequests.length === 0 ? (
                 <p className="text-slate-500">
                   You have not submitted any prayer requests yet.
@@ -1663,9 +1814,7 @@ export default function DashboardPage() {
               {eventsError && <Notice>{eventsError}</Notice>}
 
               {loadingEvents && events.length === 0 ? (
-                <p className="text-slate-500">
-                  Loading church events...
-                </p>
+                <ChurchLoader label="Loading church events..." />
               ) : events.length === 0 ? (
                 <div className="rounded-lg bg-slate-50 p-8 text-center">
                   <div className="mb-3 text-4xl">📅</div>

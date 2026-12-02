@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import ChurchLoader from "../ChurchLoader";
 import { supabase } from "../lib/supabase";
 
 type GalleryPhoto = {
@@ -127,11 +128,7 @@ export default function PublicGalleryPage() {
         </div>
 
         {loading && (
-          <div className="py-20 text-center">
-            <p className="text-lg font-semibold text-gray-600">
-              Loading church photographs...
-            </p>
-          </div>
+          <ChurchLoader label="Loading church photographs..." />
         )}
 
         {error && (

@@ -4,6 +4,7 @@
 import { useEffect, useState, Suspense } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
+import ChurchLoader from "../../../ChurchLoader";
 import { supabase } from "../../../lib/supabase";
 
 type Member = {
@@ -128,30 +129,31 @@ function MemberDetailsContent() {
   }
 
   async function deleteMember() {
-  if (!member) return;
+    if (!member) return;
 
-  const confirmed = window.confirm(
-    `Are you sure you want to delete ${member.full_name}? This action cannot be undone.`
-  );
+    const confirmed = window.confirm(
+      `Permanently delete ${member.full_name}'s account? This removes their sign-in and permanently deletes their profile, attendance, contributions, and prayer requests. This action cannot be undone.`
+    );
 
-  if (!confirmed) return;
+    if (!confirmed) return;
 
-  setSaving(true);
-  setError("");
+    setSaving(true);
+    setError("");
 
-  const { error: deleteError } = await supabase
-    .from("profiles")
-    .delete()
-    .eq("id", member.id);
+    const { error: deleteError } = await supabase.rpc(
+      "delete_member_account",
+      { target_user_id: member.id }
+    );
 
-  if (deleteError) {
-    setError("Unable to delete member: " + deleteError.message);
-    setSaving(false);
-    return;
+    if (deleteError) {
+      setError("Unable to delete member: " + deleteError.message);
+      setSaving(false);
+      return;
+    }
+
+    router.replace("/admin/members");
+    router.refresh();
   }
-
-  router.replace("/admin/members");
-}
 
   function cancelEditing() {
     if (!member) return;
@@ -213,9 +215,7 @@ function MemberDetailsContent() {
 
   if (loading) {
     return (
-      <div className="p-8 text-center text-gray-600">
-        Loading member details...
-      </div>
+      <ChurchLoader fullScreen label="Loading member details..." />
     );
   }
 
@@ -473,9 +473,7 @@ export default function MemberDetails() {
   return (
     <Suspense
       fallback={
-        <div className="p-8 text-center text-gray-600">
-          Loading member details...
-        </div>
+        <ChurchLoader fullScreen label="Loading member details..." />
       }
     >
       <MemberDetailsContent />

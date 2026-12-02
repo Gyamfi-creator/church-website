@@ -3,6 +3,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import ChurchLoader from "../../ChurchLoader";
 import { supabase } from "../../lib/supabase";
 
 type Member = {
@@ -387,9 +388,7 @@ export default function MemberManagement() {
           {/* Member Table */}
           <div className="mt-6">
             {loading ? (
-              <p className="py-8 text-center text-gray-600">
-                Loading members...
-              </p>
+              <ChurchLoader label="Loading members..." />
             ) : error ? (
               <div className="rounded-lg bg-red-50 p-4 text-red-700">
                 <p>{error}</p>

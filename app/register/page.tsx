@@ -121,13 +121,13 @@ export default function Register() {
 
             <p className="mt-4 leading-7 text-slate-600">
               Thank you for registering with ChurchConnect.
-              Please check your email for a confirmation link
-              if email confirmation is enabled.
+              Your member account is approved automatically. Please check your
+              email for a confirmation link if email confirmation is enabled.
             </p>
 
             <p className="mt-4 text-sm text-slate-500">
-              Your membership application can now be reviewed
-              by the church administration.
+              Once your email is confirmed, if required, you can sign in without
+              waiting for administrator approval.
             </p>
 
             <Link
@@ -374,8 +374,8 @@ export default function Register() {
             </button>
 
             <p className="text-center text-sm text-slate-500">
-              Your application will require review and approval
-              by the church administration.
+              New member accounts are approved automatically. Email
+              confirmation may still be required before you can sign in.
             </p>
           </form>
         )}

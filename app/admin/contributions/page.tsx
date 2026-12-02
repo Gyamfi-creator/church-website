@@ -2,6 +2,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import ChurchLoader from "../../ChurchLoader";
 import { supabase } from "../../lib/supabase";
 
 type Member = {
@@ -551,14 +552,7 @@ export default function ContributionsPage() {
   }
 
   if (loading) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-gray-50">
-        <div className="text-center">
-          <div className="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-blue-600 border-t-transparent" />
-          <p className="mt-4 text-gray-600">Loading members...</p>
-        </div>
-      </div>
-    );
+    return <ChurchLoader fullScreen label="Loading members..." />;
   }
 
   if (error && members.length === 0) {
