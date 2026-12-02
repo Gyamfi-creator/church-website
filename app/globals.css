@@ -111,6 +111,7 @@ html {
   width: 3.75rem;
   height: 3.75rem;
   object-fit: contain;
+  border-radius: 50%;
   animation: churchLoaderPulse 1.8s ease-in-out infinite;
 }
 
